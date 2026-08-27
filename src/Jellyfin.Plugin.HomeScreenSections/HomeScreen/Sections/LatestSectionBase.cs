@@ -78,9 +78,7 @@ namespace Jellyfin.Plugin.HomeScreenSections.HomeScreen.Sections
             // If HideWatchedItems is enabled for this section, set isPlayed to false to hide watched items; otherwise, include all.
             bool? isPlayed = sectionSettings?.HideWatchedItems == true ? false : null;
 
-            VirtualFolderInfo[] folders = m_libraryManager.GetVirtualFolders()
-                .Where(x => x.CollectionType == CollectionTypeOptions)
-                .FilterToUserPermitted(m_libraryManager, user);
+            VirtualFolderInfo[] folders = GetFolders(user);
 
             List<(BaseItem Item, DateTime? PremiereDate)> selectedItems = new List<(BaseItem, DateTime?)>();
             int dayIncrement = 30;
@@ -99,7 +97,7 @@ namespace Jellyfin.Plugin.HomeScreenSections.HomeScreen.Sections
                         folder = m_libraryManager.GetUserRootFolder();
                     }
 
-                    var items = folder.GetItems(new InternalItemsQuery(user)
+                    InternalItemsQuery query = new InternalItemsQuery(user)
                     {
                         IncludeItemTypes = new[]
                         {
@@ -116,7 +114,11 @@ namespace Jellyfin.Plugin.HomeScreenSections.HomeScreen.Sections
                         MaxPremiereDate = currentDate,
                         MinPremiereDate = currentDate.Subtract(TimeSpan.FromDays(dayIncrement)),
                         EnableTotalRecordCount = true // This might have to go
-                    });
+                    };
+
+                    ApplyQueryFilters(query);
+
+                    var items = folder.GetItems(query);
 
                     return (Items: items.Items, items.Items.Count, items.TotalRecordCount);
                 }).ToArray();
@@ -199,6 +201,23 @@ namespace Jellyfin.Plugin.HomeScreenSections.HomeScreen.Sections
             };
         }
         
+        /// <summary>
+        /// Libraries the section pulls from. Override to scope a section to a subset of them.
+        /// </summary>
+        protected virtual VirtualFolderInfo[] GetFolders(User? user)
+        {
+            return m_libraryManager.GetVirtualFolders()
+                .Where(x => x.CollectionType == CollectionTypeOptions)
+                .FilterToUserPermitted(m_libraryManager, user);
+        }
+
+        /// <summary>
+        /// Last chance to narrow the query before it runs, for filters a library scope cannot express.
+        /// </summary>
+        protected virtual void ApplyQueryFilters(InternalItemsQuery query)
+        {
+        }
+
         protected abstract LatestSectionBase CreateInstance();
     }
 }

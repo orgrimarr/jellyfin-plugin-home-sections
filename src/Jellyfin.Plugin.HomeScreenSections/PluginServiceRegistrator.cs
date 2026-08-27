@@ -1,4 +1,5 @@
 using System.Reflection;
+using Jellyfin.Plugin.HomeScreenSections.Anime;
 using Jellyfin.Plugin.HomeScreenSections.Data;
 using Jellyfin.Plugin.HomeScreenSections.HomeScreen;
 using Jellyfin.Plugin.HomeScreenSections.JellyfinVersionSpecific;
@@ -16,6 +17,8 @@ namespace Jellyfin.Plugin.HomeScreenSections
         public void RegisterServices(IServiceCollection serviceCollection, IServerApplicationHost applicationHost)
         {
             serviceCollection.AddSingleton<CollectionManagerProxy>();
+            serviceCollection.AddSingleton<AnimeConfigurationProvider>();
+            serviceCollection.AddSingleton<AnimeCatalog>();
             serviceCollection.AddSingleton<HomeScreenSectionService>();
             serviceCollection.AddHttpClient();
             serviceCollection.AddSingleton<ArrApiService>(services =>

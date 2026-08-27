@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Jellyfin.Plugin.HomeScreenSections.Anime.Sections;
 using Jellyfin.Plugin.HomeScreenSections.Configuration;
 using Jellyfin.Plugin.HomeScreenSections.HomeScreen.Sections;
 using Jellyfin.Plugin.HomeScreenSections.HomeScreen.Sections.Latest;
@@ -89,6 +90,11 @@ namespace Jellyfin.Plugin.HomeScreenSections.HomeScreen
             
             RegisterResultsDelegate<GenreSection>();
             RegisterResultsDelegate<MyRequestsSection>();
+
+            RegisterResultsDelegate<LatestAnimeSection>();
+
+            // Registered after the vanilla sections on purpose: same section id, so this replaces them.
+            RegisterResultsDelegate<AnimeAwareLatestShowsSection>();
             
             // Removed from public access while its still in dev.
             //RegisterResultsDelegate<DirectedBySection>();

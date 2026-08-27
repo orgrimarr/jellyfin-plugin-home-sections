@@ -63,9 +63,7 @@ namespace Jellyfin.Plugin.HomeScreenSections.HomeScreen.Sections.Latest
             // If HideWatchedItems is enabled for this section, set isPlayed to false to hide watched items; otherwise, include all.
             bool? isPlayed = sectionSettings?.HideWatchedItems == true ? false : null;
 
-            VirtualFolderInfo[] folders = m_libraryManager.GetVirtualFolders()
-                .Where(x => x.CollectionType == CollectionTypeOptions)
-                .FilterToUserPermitted(m_libraryManager, user);
+            VirtualFolderInfo[] folders = GetFolders(user);
 
             List<(Series Series, DateTime? LatestPremiereDate)> selectedSeries = new List<(Series, DateTime?)>();
             int dayIncrement = 30;
@@ -86,7 +84,7 @@ namespace Jellyfin.Plugin.HomeScreenSections.HomeScreen.Sections.Latest
                         folder = m_libraryManager.GetUserRootFolder();
                     }
 
-                    var items = folder.GetItems(new InternalItemsQuery(user)
+                    InternalItemsQuery query = new InternalItemsQuery(user)
                     {
                         IncludeItemTypes = new[] { SectionItemKind },
                         OrderBy = new[] { (ItemSortBy.PremiereDate, SortOrder.Descending) },
@@ -99,7 +97,11 @@ namespace Jellyfin.Plugin.HomeScreenSections.HomeScreen.Sections.Latest
                         MinPremiereDate = currentDate.Subtract(TimeSpan.FromDays(dayIncrement)),
                         EnableTotalRecordCount = true // This might have to go
                         // DtoOptions = new DtoOptions { Fields = Array.Empty<ItemFields>(), EnableImages = false }
-                    });
+                    };
+
+                    ApplyQueryFilters(query);
+
+                    var items = folder.GetItems(query);
 
                     return (Items: items.Items, items.Items.Count, items.TotalRecordCount);
                 }).ToArray();
